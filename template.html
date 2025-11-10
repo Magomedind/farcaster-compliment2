@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Compliment • Farcaster Mini App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            farcaster: {
+              purple: '#8c65f7',
+              pink: '#ff6bcb',
+              bg: '#0d0d0d',
+              card: '#1a1a1a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .glow {
+      box-shadow: 0 0 20px rgba(140, 101, 247, 0.3);
+    }
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(140, 101, 247, 0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(140, 101, 247, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(140, 101, 247, 0); }
+    }
+  </style>
+</head>
+<body class="bg-farcaster-bg text-white min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-md">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <div class="inline-block p-3 rounded-full bg-farcaster-purple/20 mb-4">
+        <i class="fas fa-heart text-farcaster-pink text-2xl"></i>
+      </div>
+      <h1 class="text-3xl font-bold bg-gradient-to-r from-farcaster-purple to-farcaster-pink bg-clip-text text-transparent">
+        Daily Compliment
+      </h1>
+      <p class="text-gray-400 mt-2">Spread positivity on Farcaster 🌟</p>
+    </div>
+
+    <!-- Compliment Card -->
+    <div id="complimentCard" class="bg-farcaster-card rounded-2xl p-6 mb-6 border border-gray-800 glow">
+      <div id="complimentText" class="text-xl text-center leading-relaxed min-h-24 flex items-center justify-center">
+        Click "Get Compliment" to brighten someone's day!
+      </div>
+    </div>
+
+    <!-- Username Input -->
+    <div class="mb-6">
+      <label class="block text-sm font-medium text-gray-300 mb-2">
+        Send to Farcaster user (optional)
+      </label>
+      <div class="relative">
+        <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">@</span>
+        <input 
+          type="text" 
+          id="usernameInput" 
+          placeholder="username" 
+          class="w-full pl-8 pr-4 py-3 bg-farcaster-card border border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-farcaster-purple"
+        />
+      </div>
+      <p class="text-xs text-gray-500 mt-1">Leave empty to post to your own feed</p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="space-y-3">
+      <button 
+        id="getComplimentBtn" 
+        class="w-full bg-farcaster-purple hover:bg-farcaster-purple/80 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 pulse"
+      >
+        <i class="fas fa-dice mr-2"></i>Get Random Compliment
+      </button>
+      
+      <button 
+        id="postBtn" 
+        disabled 
+        class="w-full bg-gray-700 hover:bg-gray-600 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 disabled:opacity-50"
+      >
+        <i class="fas fa-paper-plane mr-2"></i>Post to Farcaster
+      </button>
+      
+      <button 
+        id="copyBtn" 
+        disabled 
+        class="w-full bg-gray-800 hover:bg-gray-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 disabled:opacity-50 border border-gray-700"
+      >
+        <i class="fas fa-copy mr-2"></i>Copy Compliment
+      </button>
+    </div>
+
+    <!-- Instructions -->
+    <div class="mt-8 text-center text-xs text-gray-500">
+      <p>This mini app works in Warpcast! 🦉</p>
+      <p class="mt-1">Click "Post to Farcaster" to share directly from your wallet.</p>
+    </div>
+  </div>
+
+  <script>
+    // Compliment database
+    const compliments = [
+      "You're making the Farcaster community brighter just by being here! ✨",
+      "Your energy is absolutely contagious—in the best way! 🌈",
+      "You're not just a user, you're a vibe curator! 🔥",
+      "The way you show up on Farcaster inspires others to be authentic. 💫",
+      "You have a gift for making complex things feel simple. 🧠",
+      "Your presence here matters more than you know! ❤️",
+      "You're building the future of social, one cast at a time! 🚀",
+      "Your curiosity is your superpower—never lose it! 🦉",
+      "You light up the timeline every time you post! 💡",
+      "The Farcaster community is lucky to have someone like you! 🌟",
+      "Your authenticity is refreshing in a world of noise! 🎯",
+      "You're not just scrolling—you're creating magic! ✨",
+      "Your perspective adds incredible value to every conversation! 💭",
+      "You're the kind of user that makes decentralized social worth it! 🏆",
+      "Your kindness ripples through the entire network! 🌊"
+    ];
+
+    // DOM Elements
+    const complimentText = document.getElementById('complimentText');
+    const usernameInput = document.getElementById('usernameInput');
+    const getComplimentBtn = document.getElementById('getComplimentBtn');
+    const postBtn = document.getElementById('postBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const complimentCard = document.getElementById('complimentCard');
+
+    let currentCompliment = '';
+
+    // Get random compliment
+    function getRandomCompliment() {
+      return compliments[Math.floor(Math.random() * compliments.length)];
+    }
+
+    // Generate compliment
+    getComplimentBtn.addEventListener('click', () => {
+      currentCompliment = getRandomCompliment();
+      complimentText.textContent = currentCompliment;
+      
+      // Enable buttons
+      postBtn.disabled = false;
+      copyBtn.disabled = false;
+      
+      // Add animation
+      complimentCard.classList.remove('glow');
+      setTimeout(() => complimentCard.classList.add('glow'), 10);
+    });
+
+    // Copy to clipboard
+    copyBtn.addEventListener('click', async () => {
+      const username = usernameInput.value.trim();
+      let textToCopy = currentCompliment;
+      
+      if (username) {
+        textToCopy = `Hey @${username}! ${currentCompliment}`;
+      }
+      
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        // Visual feedback
+        const originalText = copyBtn.innerHTML;
+        copyBtn.innerHTML = '<i class="fas fa-check mr-2"></i>Copied!';
+        setTimeout(() => {
+          copyBtn.innerHTML = originalText;
+        }, 2000);
+      } catch (err) {
+        console.error('Failed to copy: ', err);
+      }
+    });
+
+    // Post to Farcaster (Mini App integration)
+    postBtn.addEventListener('click', () => {
+      const username = usernameInput.value.trim();
+      let castText = currentCompliment;
+      
+      if (username) {
+        castText = `Hey @${username}! ${currentCompliment}`;
+      }
+      
+      // Check if running in Farcaster environment
+      if (typeof window.farcaster !== 'undefined' && window.farcaster.post) {
+        // This will open the Warpcast composer with the pre-filled text
+        window.farcaster.post({
+          text: castText
+        });
+      } else {
+        // Fallback for non-Farcaster environments
+        alert('This feature works best in the Warpcast app! 🦉\n\nYour compliment has been copied to clipboard.');
+        navigator.clipboard.writeText(castText);
+      }
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      // Auto-focus username input on mobile
+      if ('ontouchstart' in window) {
+        usernameInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>
+
